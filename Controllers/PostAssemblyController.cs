@@ -55,5 +55,15 @@ namespace BSLDaman.Controllers
         }
 
 
+        [System.Web.Http.HttpPost]
+        [System.Web.Http.Route("api/PostAssembly/Fn_Fetch_PostAssemblyReport")]
+        public List<clsPostAssemblyReport> Fn_Fetch_PostAssemblyReport(clsPostAssemblyReport objReq)
+        {
+            var objResp = new List<clsPostAssemblyReport>();
+            objResp = _DALPostAssembly.Fn_Fetch_PostAssemblyReport(objReq);
+            return objResp;
+        }
+
+
     }
 }
