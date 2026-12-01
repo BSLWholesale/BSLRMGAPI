@@ -17,90 +17,24 @@ namespace BSLDaman.DAL
 
         SqlConnection Con = new SqlConnection(ConfigurationManager.ConnectionStrings["BSL"].ConnectionString);
 
-        //public clsPostAssembly Fn_Insert_PostAssemblySinglePcsAssign(clsPostAssembly objReq)
-        //{
-        //    var objResp = new clsPostAssembly();
-        //    Logger.ErrorLog(JsonConvert.SerializeObject(objReq), "Request", "Fn_Insert_PostAssemblySinglePcsAssign");
-        //    var objCheck = new clsPostAssembly();
-        //    objCheck.AppEmpID = objReq.AppEmpID;
-        //    objCheck.OperationNo = objReq.OperationNo;
-        //    objCheck.LineName = objReq.LineName;
-        //    DALPostAssembly _DALPostAssembly = new DALPostAssembly();
-        //    var objCheckResp = _DALPostAssembly.Fn_Check_PostAssemOpNoAlreadyAssign(objCheck);
-        //    try
-        //    {
-        //        if (objCheckResp.vErrorCode == 200)
-        //        {
-        //            objResp.vErrorMsg = objCheckResp.vErrorMsg;
-        //            objResp.vErrorCode = objCheckResp.vErrorCode;
-        //        }
-        //        else if (objReq.OperationNo == null || objReq.OperationNo == 0)
-        //        {
-        //            objResp.vErrorMsg = "Please Select the Valid Operation Number";
-        //            objResp.vErrorCode = 300;
-        //        }
-        //        else if (objReq.AppEmpID == null || objReq.AppEmpID == 0)
-        //        {
-        //            objResp.vErrorMsg = "Please Select the Valid Worker/Operator ID";
-        //            objResp.vErrorCode = 300;
-        //        }
-        //        else if (String.IsNullOrWhiteSpace(objReq.LineName))
-        //        {
-        //            objResp.vErrorMsg = "Please Select the Valid Line Name";
-        //            objResp.vErrorCode = 300;
-        //        }
-        //        else
-        //        {
-        //            if (Con.State == ConnectionState.Broken)
-        //            { Con.Close(); }
-        //            if (Con.State == ConnectionState.Closed)
-        //            { Con.Open(); }
-
-        //            SqlCommand cmd = new SqlCommand("USP_MobilePostAssemblyApp", Con);
-        //            cmd.CommandType = CommandType.StoredProcedure;
-        //            cmd.Parameters.AddWithValue("@OperationNo", objReq.OperationNo);
-        //            cmd.Parameters.AddWithValue("@AppEmpID", objReq.AppEmpID);
-        //            cmd.Parameters.AddWithValue("@LineName", objReq.LineName);
-        //            cmd.Parameters.AddWithValue("@SupervisorID", objReq.SupervisorID);
-        //            cmd.Parameters.AddWithValue("@QueryType", "InsertPostAssemblyOpNo");
-
-        //            int i = 0;
-        //            i = cmd.ExecuteNonQuery();
-        //            if (i > 0)
-        //            {
-        //                objResp.vErrorCode = 200;
-        //                objResp.vErrorMsg = "Success";
-        //            }
-        //            else
-        //            {
-        //                objResp.vErrorCode = 400;
-        //                objResp.vErrorMsg = "Failed";
-        //            }
-        //        }
-        //    }
-        //    catch (Exception exp)
-        //    {
-        //        objResp.vErrorCode = 500;
-        //        Logger.WriteLog("Function Name : Fn_Insert_PostAssemblySinglePcsAssign", " " + "Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
-        //        objResp.vErrorMsg = exp.Message.ToString();
-        //    }
-        //    finally
-        //    {
-        //        Con.Close();
-        //    }
-        //    Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Insert_PostAssemblySinglePcsAssign");
-        //    return objResp;
-        //}
-
-
-
         public clsPostAssembly Fn_Insert_PostAssemblySinglePcsAssign(clsPostAssembly objReq)
         {
             var objResp = new clsPostAssembly();
             Logger.ErrorLog(JsonConvert.SerializeObject(objReq), "Request", "Fn_Insert_PostAssemblySinglePcsAssign");
+            var objCheck = new clsPostAssembly();
+            objCheck.AppEmpID = objReq.AppEmpID;
+            objCheck.OperationNo = objReq.OperationNo;
+            objCheck.LineName = objReq.LineName;
+            DALPostAssembly _DALPostAssembly = new DALPostAssembly();
+            var objCheckResp = _DALPostAssembly.Fn_Check_PostAssemOpNoAlreadyAssign(objCheck);
             try
             {
-                if (objReq.OperationNo == null || objReq.OperationNo == 0)
+                if (objCheckResp.vErrorCode == 200)
+                {
+                    objResp.vErrorMsg = objCheckResp.vErrorMsg;
+                    objResp.vErrorCode = objCheckResp.vErrorCode;
+                }
+                else if (objReq.OperationNo == null || objReq.OperationNo == 0)
                 {
                     objResp.vErrorMsg = "Please Select the Valid Operation Number";
                     objResp.vErrorCode = 300;
@@ -115,88 +49,39 @@ namespace BSLDaman.DAL
                     objResp.vErrorMsg = "Please Select the Valid Line Name";
                     objResp.vErrorCode = 300;
                 }
-
                 else
                 {
-                    // Split Multiple Line Names
-                    string[] arrLineNames = objReq.LineName
-                        .Split(',')
-                        .Select(x => x.Trim())
-                        .Where(x => !String.IsNullOrWhiteSpace(x))
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
-                        .ToArray();
+                    if (Con.State == ConnectionState.Broken)
+                    { Con.Close(); }
+                    if (Con.State == ConnectionState.Closed)
+                    { Con.Open(); }
 
-                    if (arrLineNames.Length == 0)
+                    SqlCommand cmd = new SqlCommand("USP_MobilePostAssemblyApp", Con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@OperationNo", objReq.OperationNo);
+                    cmd.Parameters.AddWithValue("@AppEmpID", objReq.AppEmpID);
+                    cmd.Parameters.AddWithValue("@LineName", objReq.LineName);
+                    cmd.Parameters.AddWithValue("@SupervisorID", objReq.SupervisorID);
+                    cmd.Parameters.AddWithValue("@QueryType", "InsertPostAssemblyOpNo");
+
+                    int i = 0;
+                    i = cmd.ExecuteNonQuery();
+                    if (i > 0)
                     {
-                        objResp.vErrorMsg = "Please Select the Valid Line Name";
-                        objResp.vErrorCode = 300;
+                        objResp.vErrorCode = 200;
+                        objResp.vErrorMsg = "Success";
                     }
                     else
                     {
-                        DALPostAssembly _DALPostAssembly = new DALPostAssembly();
-
-                        // Check Already Assigned Line Names
-                        foreach (string line in arrLineNames)
-                        {
-                            var objCheck = new clsPostAssembly();
-
-                            objCheck.AppEmpID = objReq.AppEmpID;
-                            objCheck.OperationNo = objReq.OperationNo;
-                            objCheck.LineName = line;
-
-                            var objCheckResp = _DALPostAssembly.Fn_Check_PostAssemOpNoAlreadyAssign(objCheck);
-
-                            if (objCheckResp.vErrorCode == 200)
-                            {
-                                objResp.vErrorMsg = objCheckResp.vErrorMsg;
-                                objResp.vErrorCode = objCheckResp.vErrorCode;
-
-                                return objResp;
-                            }
-                        }
-
-                        if (Con.State == ConnectionState.Broken)
-                        { Con.Close(); }
-                        if (Con.State == ConnectionState.Closed)
-                        { Con.Open(); }
-
-                        int i = 0;
-
-                        // Insert Each Line Name Separately
-                        foreach (string line in arrLineNames)
-                        {
-                            using (SqlCommand cmd = new SqlCommand("USP_MobilePostAssemblyApp", Con))
-                            {
-                                cmd.CommandType = CommandType.StoredProcedure;
-
-                                cmd.Parameters.AddWithValue("@OperationNo", objReq.OperationNo);
-                                cmd.Parameters.AddWithValue("@AppEmpID", objReq.AppEmpID);
-                                cmd.Parameters.AddWithValue("@LineName", line);
-                                cmd.Parameters.AddWithValue("@SupervisorID", objReq.SupervisorID);
-                                cmd.Parameters.AddWithValue("@QueryType", "InsertPostAssemblyOpNo");
-
-                                i = cmd.ExecuteNonQuery();
-                            }
-                        }
-
-                        // Check Insertion Result
-                        if (i > 0)
-                        {
-                            objResp.vErrorCode = 200;
-                            objResp.vErrorMsg = "Success";
-                        }
-                        else
-                        {
-                            objResp.vErrorCode = 400;
-                            objResp.vErrorMsg = "Failed";
-                        }
+                        objResp.vErrorCode = 400;
+                        objResp.vErrorMsg = "Failed";
                     }
                 }
             }
             catch (Exception exp)
             {
                 objResp.vErrorCode = 500;
-                Logger.WriteLog("Function Name : Fn_Insert_PostAssemblySinglePcsAssign", " Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
+                Logger.WriteLog("Function Name : Fn_Insert_PostAssemblySinglePcsAssign", " " + "Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
                 objResp.vErrorMsg = exp.Message.ToString();
             }
             finally
@@ -206,6 +91,121 @@ namespace BSLDaman.DAL
             Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Insert_PostAssemblySinglePcsAssign");
             return objResp;
         }
+
+
+
+        //public clsPostAssembly Fn_Insert_PostAssemblySinglePcsAssign(clsPostAssembly objReq)
+        //{
+        //    var objResp = new clsPostAssembly();
+        //    Logger.ErrorLog(JsonConvert.SerializeObject(objReq), "Request", "Fn_Insert_PostAssemblySinglePcsAssign");
+        //    try
+        //    {
+        //        if (objReq.OperationNo == null || objReq.OperationNo == 0)
+        //        {
+        //            objResp.vErrorMsg = "Please Select the Valid Operation Number";
+        //            objResp.vErrorCode = 300;
+        //        }
+        //        else if (objReq.AppEmpID == null || objReq.AppEmpID == 0)
+        //        {
+        //            objResp.vErrorMsg = "Please Select the Valid Worker/Operator ID";
+        //            objResp.vErrorCode = 300;
+        //        }
+        //        else if (String.IsNullOrWhiteSpace(objReq.LineName))
+        //        {
+        //            objResp.vErrorMsg = "Please Select the Valid Line Name";
+        //            objResp.vErrorCode = 300;
+        //        }
+
+        //        else
+        //        {
+        //            // Split Multiple Line Names
+        //            string[] arrLineNames = objReq.LineName
+        //                .Split(',')
+        //                .Select(x => x.Trim())
+        //                .Where(x => !String.IsNullOrWhiteSpace(x))
+        //                .Distinct(StringComparer.OrdinalIgnoreCase)
+        //                .ToArray();
+
+        //            if (arrLineNames.Length == 0)
+        //            {
+        //                objResp.vErrorMsg = "Please Select the Valid Line Name";
+        //                objResp.vErrorCode = 300;
+        //            }
+        //            else
+        //            {
+        //                DALPostAssembly _DALPostAssembly = new DALPostAssembly();
+
+        //                // Check Already Assigned Line Names
+        //                foreach (string line in arrLineNames)
+        //                {
+        //                    var objCheck = new clsPostAssembly();
+
+        //                    objCheck.AppEmpID = objReq.AppEmpID;
+        //                    objCheck.OperationNo = objReq.OperationNo;
+        //                    objCheck.LineName = line;
+
+        //                    var objCheckResp = _DALPostAssembly.Fn_Check_PostAssemOpNoAlreadyAssign(objCheck);
+
+        //                    if (objCheckResp.vErrorCode == 200)
+        //                    {
+        //                        objResp.vErrorMsg = objCheckResp.vErrorMsg;
+        //                        objResp.vErrorCode = objCheckResp.vErrorCode;
+
+        //                        return objResp;
+        //                    }
+        //                }
+
+        //                if (Con.State == ConnectionState.Broken)
+        //                { Con.Close(); }
+        //                if (Con.State == ConnectionState.Closed)
+        //                { Con.Open(); }
+
+        //                int i = 0;
+
+        //                // Insert Each Line Name Separately
+        //                foreach (string line in arrLineNames)
+        //                {
+        //                    using (SqlCommand cmd = new SqlCommand("USP_MobilePostAssemblyApp", Con))
+        //                    {
+        //                        cmd.CommandType = CommandType.StoredProcedure;
+
+        //                        cmd.Parameters.AddWithValue("@OperationNo", objReq.OperationNo);
+        //                        cmd.Parameters.AddWithValue("@AppEmpID", objReq.AppEmpID);
+        //                        cmd.Parameters.AddWithValue("@LineName", line);
+        //                        cmd.Parameters.AddWithValue("@SupervisorID", objReq.SupervisorID);
+        //                        cmd.Parameters.AddWithValue("@QueryType", "InsertPostAssemblyOpNo");
+
+        //                        i = cmd.ExecuteNonQuery();
+        //                    }
+        //                }
+
+        //                // Check Insertion Result
+        //                if (i > 0)
+        //                {
+        //                    objResp.vErrorCode = 200;
+        //                    objResp.vErrorMsg = "Success";
+        //                }
+        //                else
+        //                {
+        //                    objResp.vErrorCode = 400;
+        //                    objResp.vErrorMsg = "Failed";
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (Exception exp)
+        //    {
+        //        objResp.vErrorCode = 500;
+        //        Logger.WriteLog("Function Name : Fn_Insert_PostAssemblySinglePcsAssign", " Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
+        //        objResp.vErrorMsg = exp.Message.ToString();
+        //    }
+        //    finally
+        //    {
+        //        Con.Close();
+        //    }
+        //    Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Insert_PostAssemblySinglePcsAssign");
+        //    return objResp;
+        //}
 
 
 
