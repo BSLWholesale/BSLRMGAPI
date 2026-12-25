@@ -56,7 +56,7 @@ namespace BSLDaman.DAL
                     if (Con.State == ConnectionState.Closed)
                     { Con.Open(); }
 
-                    SqlCommand cmd = new SqlCommand("USP_MobilePostAssemblyApp", Con);
+                    SqlCommand cmd = new SqlCommand("USP_PostAssemblyWeb", Con);
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@OperationNo", objReq.OperationNo);
                     cmd.Parameters.AddWithValue("@AppEmpID", objReq.AppEmpID);
@@ -221,7 +221,7 @@ namespace BSLDaman.DAL
                 if (Con.State == ConnectionState.Closed)
                 { Con.Open(); }
 
-                SqlCommand cmd = new SqlCommand("USP_MobilePostAssemblyApp", Con);
+                SqlCommand cmd = new SqlCommand("USP_PostAssemblyWeb", Con);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@AppEmpID", objReq.AppEmpID);
                 cmd.Parameters.AddWithValue("@QueryType", "FetchPostAssemblyOpNo");
@@ -286,7 +286,7 @@ namespace BSLDaman.DAL
                 if (Con.State == ConnectionState.Closed)
                 { Con.Open(); }
 
-                SqlCommand cmd = new SqlCommand("USP_MobilePostAssemblyApp", Con);
+                SqlCommand cmd = new SqlCommand("USP_PostAssemblyWeb", Con);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@ID", objReq.PostAssemId);
                 cmd.Parameters.AddWithValue("@AppEmpID", objReq.AppEmpID);
@@ -334,7 +334,7 @@ namespace BSLDaman.DAL
                 if (Con.State == ConnectionState.Closed)
                 { Con.Open(); }
 
-                SqlCommand cmd = new SqlCommand("USP_MobilePostAssemblyApp", Con);
+                SqlCommand cmd = new SqlCommand("USP_PostAssemblyWeb", Con);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@AppEmpID", objReq.AppEmpID);
                 cmd.Parameters.AddWithValue("@OperationNo", objReq.OperationNo);
@@ -509,6 +509,7 @@ namespace BSLDaman.DAL
                     cmd.Parameters.Add("@ColorName", SqlDbType.VarChar, 50).Value = string.IsNullOrEmpty(objReq.ColorName) ? (object)DBNull.Value : objReq.ColorName;
                     cmd.Parameters.Add("@SizeName", SqlDbType.VarChar, 50).Value = string.IsNullOrEmpty(objReq.SizeName) ? (object)DBNull.Value : objReq.SizeName;
                     cmd.Parameters.Add("@BuyerCustomer", SqlDbType.VarChar, 100).Value = string.IsNullOrEmpty(objReq.BuyerCustomer) ? (object)DBNull.Value : objReq.BuyerCustomer;
+                    cmd.Parameters.Add("@AppEmpID", SqlDbType.Int).Value = objReq.AppEmpID == 0 ? (object)DBNull.Value : objReq.AppEmpID;
                     cmd.Parameters.Add("@PageNumber", SqlDbType.Int).Value = objReq.PageNumber;
                     cmd.Parameters.Add("@PageSize", SqlDbType.Int).Value = objReq.PageSize;
                     cmd.Parameters.Add("@QueryType", SqlDbType.VarChar, 50).Value = "DateWisePostAssemReport";
@@ -548,6 +549,8 @@ namespace BSLDaman.DAL
                                 "BuyerName",
                                 "OrderNo",
                                 "ColorName",
+                                "AppEmpID",
+                                "EmpName",
                                 "ScanDate",
                                 "TotalQty",
                                 "TotalRows"
@@ -561,6 +564,8 @@ namespace BSLDaman.DAL
                             obj.BuyerCustomer = Convert.ToString(row["BuyerName"]);
                             obj.OrderNo = Convert.ToString(row["OrderNo"]);
                             obj.ColorName = Convert.ToString(row["ColorName"]);
+                            obj.AppEmpID = Convert.ToInt32(row["AppEmpID"]);
+                            obj.AppEmpName = Convert.ToString(row["EmpName"]);
                             obj.ScanDate = Convert.ToString(row["ScanDate"]);
                             obj.TotalQty = row["TotalQty"] == DBNull.Value ? 0 : Convert.ToInt64(row["TotalQty"]);
                             obj.TotalRows = row["TotalRows"] == DBNull.Value ? 0 : Convert.ToInt64(row["TotalRows"]);
@@ -600,6 +605,181 @@ namespace BSLDaman.DAL
             Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Fetch_PostAssemblyReport");
             return objResp;
         }
+
+
+
+        public List<clsPostAssemblyOrderList> Fn_Fetch_AllPostAssemOrderNumbers(clsPostAssemblyOrderList objReq)
+        {
+            var objResp = new List<clsPostAssemblyOrderList>();
+            var obj = new clsPostAssemblyOrderList();
+            Logger.ErrorLog(JsonConvert.SerializeObject(objReq), "Request", "Fn_Fetch_AllPostAssemOrderNumbers");
+            try
+            {
+                if (Con.State == ConnectionState.Broken)
+                { Con.Close(); }
+                if (Con.State == ConnectionState.Closed)
+                { Con.Open(); }
+
+                SqlCommand cmd = new SqlCommand("USP_PostAssemblyWeb", Con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@QueryType", "FetchAllOrderNoPostAssem");
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataSet ds = new DataSet();
+                da.Fill(ds);
+                int i = 0;
+
+                if (ds.Tables[0].Rows.Count > 0)
+                {
+                    while (ds.Tables[0].Rows.Count > i)
+                    {
+                        obj = new clsPostAssemblyOrderList();
+                        obj.OrderNo = Convert.ToString(ds.Tables[0].Rows[i]["OrderNo"]);
+
+                        obj.vErrorCode = 200;
+                        obj.vErrorMsg = "Success";
+                        objResp.Add(obj);
+                        i++;
+                    }
+                }
+                else
+                {
+                    obj.vErrorCode = 400;
+                    obj.vErrorMsg = "Order Numbers records are not found.";
+                    objResp.Add(obj);
+                }
+            }
+            catch (Exception exp)
+            {
+                obj.vErrorCode = 500;
+                Logger.WriteLog("Function Name : Fn_Fetch_AllPostAssemOrderNumbers", " " + "Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
+                obj.vErrorMsg = exp.Message.ToString();
+                objResp.Add(obj);
+            }
+            finally
+            {
+                Con.Close();
+            }
+            Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Fetch_AllPostAssemOrderNumbers");
+            return objResp;
+        }
+
+
+        public List<clsPostAssemblyOrderList> Fn_Fetch_OrderNumberWiseColor(clsPostAssemblyOrderList objReq)
+        {
+            var objResp = new List<clsPostAssemblyOrderList>();
+            var obj = new clsPostAssemblyOrderList();
+            Logger.ErrorLog(JsonConvert.SerializeObject(objReq), "Request", "Fn_Fetch_OrderNumberWiseColor");
+            try
+            {
+                if (Con.State == ConnectionState.Broken)
+                { Con.Close(); }
+                if (Con.State == ConnectionState.Closed)
+                { Con.Open(); }
+
+                SqlCommand cmd = new SqlCommand("USP_PostAssemblyWeb", Con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@OrderNo", objReq.OrderNo);
+                cmd.Parameters.AddWithValue("@QueryType", "FetchOrderNoWiseColor");
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataSet ds = new DataSet();
+                da.Fill(ds);
+                int i = 0;
+
+                if (ds.Tables[0].Rows.Count > 0)
+                {
+                    while (ds.Tables[0].Rows.Count > i)
+                    {
+                        obj = new clsPostAssemblyOrderList();
+                        obj.ColorName = Convert.ToString(ds.Tables[0].Rows[i]["ColorName"]);
+
+                        obj.vErrorCode = 200;
+                        obj.vErrorMsg = "Success";
+                        objResp.Add(obj);
+                        i++;
+                    }
+                }
+                else
+                {
+                    obj.vErrorCode = 400;
+                    obj.vErrorMsg = "Color Name are not found.";
+                    objResp.Add(obj);
+                }
+            }
+            catch (Exception exp)
+            {
+                obj.vErrorCode = 500;
+                Logger.WriteLog("Function Name : Fn_Fetch_OrderNumberWiseColor", " " + "Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
+                obj.vErrorMsg = exp.Message.ToString();
+                objResp.Add(obj);
+            }
+            finally
+            {
+                Con.Close();
+            }
+            Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Fetch_OrderNumberWiseColor");
+            return objResp;
+        }
+
+
+        public List<clsPostAssemblyOrderList> Fn_Fetch_OrderNumberWiseSize(clsPostAssemblyOrderList objReq)
+        {
+            var objResp = new List<clsPostAssemblyOrderList>();
+            var obj = new clsPostAssemblyOrderList();
+            Logger.ErrorLog(JsonConvert.SerializeObject(objReq), "Request", "Fn_Fetch_OrderNumberWiseSize");
+            try
+            {
+                if (Con.State == ConnectionState.Broken)
+                { Con.Close(); }
+                if (Con.State == ConnectionState.Closed)
+                { Con.Open(); }
+
+                SqlCommand cmd = new SqlCommand("USP_PostAssemblyWeb", Con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@OrderNo", objReq.OrderNo);
+                cmd.Parameters.AddWithValue("@QueryType", "FetchOrderNoWiseSizeName");
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataSet ds = new DataSet();
+                da.Fill(ds);
+                int i = 0;
+
+                if (ds.Tables[0].Rows.Count > 0)
+                {
+                    while (ds.Tables[0].Rows.Count > i)
+                    {
+                        obj = new clsPostAssemblyOrderList();
+                        obj.SizeName = Convert.ToString(ds.Tables[0].Rows[i]["Size"]);
+
+                        obj.vErrorCode = 200;
+                        obj.vErrorMsg = "Success";
+                        objResp.Add(obj);
+                        i++;
+                    }
+                }
+                else
+                {
+                    obj.vErrorCode = 400;
+                    obj.vErrorMsg = "Size Name are not found.";
+                    objResp.Add(obj);
+                }
+            }
+            catch (Exception exp)
+            {
+                obj.vErrorCode = 500;
+                Logger.WriteLog("Function Name : Fn_Fetch_OrderNumberWiseSize", " " + "Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
+                obj.vErrorMsg = exp.Message.ToString();
+                objResp.Add(obj);
+            }
+            finally
+            {
+                Con.Close();
+            }
+            Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Fetch_OrderNumberWiseSize");
+            return objResp;
+        }
+
 
 
     }
