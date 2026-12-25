@@ -65,5 +65,35 @@ namespace BSLDaman.Controllers
         }
 
 
+        [System.Web.Http.HttpPost]
+        [System.Web.Http.Route("api/PostAssembly/Fn_Fetch_AllPostAssemOrderNumbers")]
+        public List<clsPostAssemblyOrderList> Fn_Fetch_AllPostAssemOrderNumbers(clsPostAssemblyOrderList objReq)
+        {
+            var objResp = new List<clsPostAssemblyOrderList>();
+            objResp = _DALPostAssembly.Fn_Fetch_AllPostAssemOrderNumbers(objReq);
+            return objResp;
+        }
+
+
+        [System.Web.Http.HttpPost]
+        [System.Web.Http.Route("api/PostAssembly/Fn_Fetch_OrderNumberWiseColor")]
+        public List<clsPostAssemblyOrderList> Fn_Fetch_OrderNumberWiseColor(clsPostAssemblyOrderList objReq)
+        {
+            var objResp = new List<clsPostAssemblyOrderList>();
+            objResp = _DALPostAssembly.Fn_Fetch_OrderNumberWiseColor(objReq);
+            return objResp;
+        }
+
+
+        [System.Web.Http.HttpPost]
+        [System.Web.Http.Route("api/PostAssembly/Fn_Fetch_OrderNumberWiseSize")]
+        public List<clsPostAssemblyOrderList> Fn_Fetch_OrderNumberWiseSize(clsPostAssemblyOrderList objReq)
+        {
+            var objResp = new List<clsPostAssemblyOrderList>();
+            objResp = _DALPostAssembly.Fn_Fetch_OrderNumberWiseSize(objReq);
+            return objResp;
+        }
+
+
     }
 }
