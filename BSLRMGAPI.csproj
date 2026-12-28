@@ -162,6 +162,7 @@
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\MasterEntryController.cs" />
     <Compile Include="Controllers\MOBEmployeeController.cs" />
+    <Compile Include="Controllers\MOBFinishingQCController.cs" />
     <Compile Include="Controllers\MOBPostAssemblyController.cs" />
     <Compile Include="Controllers\MOBProductionController.cs" />
     <Compile Include="Controllers\MOBQualityController.cs" />
@@ -180,6 +181,7 @@
     <Compile Include="DAL\DALProduction.cs" />
     <Compile Include="DAL\DALReport.cs" />
     <Compile Include="DAL\MOBDALEmployee.cs" />
+    <Compile Include="DAL\MOBDALFinishingQC.cs" />
     <Compile Include="DAL\MOBDALPostAssembly.cs" />
     <Compile Include="DAL\MOBDALProduction.cs" />
     <Compile Include="DAL\MOBDALQuality.cs" />
@@ -188,6 +190,7 @@
     </Compile>
     <Compile Include="Models\clsEfficiency.cs" />
     <Compile Include="Models\clsEmployee.cs" />
+    <Compile Include="Models\clsFinishing.cs" />
     <Compile Include="Models\clsMasterEntry.cs" />
     <Compile Include="Models\clsPostAssembly.cs" />
     <Compile Include="Models\clsQA.cs" />
@@ -203,6 +206,31 @@
     <Content Include="favicon.ico" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Assembly-1 Jacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Back Cargo.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Back Cargo1.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Back Panel Trouser.PNG" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Back Shacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Body Jacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Body Shacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Body Waistcoat.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Final Assembly Shacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Final Assembly Trouser.png" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Final Cargo.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Final Cargo1.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Final Waistcoat.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Front Cargo.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Front Cargo1.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Front Shacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Front Trouser.JPG" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Lining Jacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Lining Waistcoat.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Sleeve Jacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Sleeve Shacket.jpg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Waistband Cargo.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Waistband Cargo1.jpeg" />
+    <Content Include="Image\FinishQCCheckPoint\Checking Waistband Trouser.PNG" />
+    <Content Include="Image\FinishQCCheckPoint\Checking_Ass-2_ Final Jacket.jpg" />
     <Content Include="Image\QACheckPoint\Checking Assembly-1 Jacket.jpg" />
     <Content Include="Image\QACheckPoint\Checking Back Cargo.jpeg" />
     <Content Include="Image\QACheckPoint\Checking Back Cargo1.jpeg" />
@@ -281,6 +309,7 @@
     <Folder Include="Views\MasterEntryMob\" />
     <Folder Include="Views\MasterEntry\" />
     <Folder Include="Views\MOBEmployee\" />
+    <Folder Include="Views\MOBFinishingQC\" />
     <Folder Include="Views\MOBPostAssembly\" />
     <Folder Include="Views\MOBProduction\" />
     <Folder Include="Views\MOBQuality\" />
