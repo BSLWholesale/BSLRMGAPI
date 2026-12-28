@@ -1,0 +1,55 @@
+﻿using BSLDaman.DAL;
+using BSLDaman.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Http;
+using System.Web.Mvc;
+
+namespace BSLDaman.Controllers
+{
+    public class MOBFinishingQCController : ApiController
+    {
+        // GET: MOBFinishingQC
+        //public ActionResult Index()
+        //{
+        //    return View();
+        //}
+
+        MOBDALFinishingQC _MOBDALFinishingQC = new MOBDALFinishingQC();
+
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("api/MOBFinishingQC/Fn_Fetch_AllOrderNumbers")]
+        public List<clsQCFinishingOrderList> Fn_Fetch_AllOrderNumbers(clsQCFinishingOrderList objReq)
+        {
+            var objResp = new List<clsQCFinishingOrderList>();
+            objResp = _MOBDALFinishingQC.Fn_Fetch_AllOrderNumbers(objReq);
+            return objResp;
+        }
+
+
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("api/MOBFinishingQC/Fn_Get_QC_FinishingCheckPoint")]
+        public List<clsQCFinishingCheckPoint> Fn_Get_QC_FinishingCheckPoint(clsQCFinishingCheckPoint objReq)
+        {
+            var objResp = new List<clsQCFinishingCheckPoint>();
+            objResp = _MOBDALFinishingQC.Fn_Get_QC_FinishingCheckPoint(objReq);
+            return objResp;
+        }
+
+
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("api/MOBFinishingQC/Fn_Get_QC_FinishingDefects")]
+        public List<clsQCFinishingDefects> Fn_Get_QC_FinishingDefects(clsQCFinishingDefects objReq)
+        {
+            var objResp = new List<clsQCFinishingDefects>();
+            objResp = _MOBDALFinishingQC.Fn_Get_QC_FinishingDefects(objReq);
+            return objResp;
+        }
+
+
+
+
+    }
+}
