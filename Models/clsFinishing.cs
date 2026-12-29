@@ -42,6 +42,8 @@ namespace BSLDaman.Models
     public class clsQCFinishingSize
     {
         public string OrderNo { get; set; }
+        public string ColorName { get; set; }
+        public string SizeName { get; set; }
         public string SubSection { get; set; }
         public string vErrorMsg { get; set; }
         public int vErrorCode { get; set; }
