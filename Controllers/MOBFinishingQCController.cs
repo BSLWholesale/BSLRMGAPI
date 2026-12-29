@@ -49,6 +49,36 @@ namespace BSLDaman.Controllers
         }
 
 
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("api/MOBFinishingQC/Fn_Get_QC_FinishingOrderColor")]
+        public List<clsQCFinishingColors> Fn_Get_QC_FinishingOrderColor(clsQCFinishingColors objReq)
+        {
+            var objResp = new List<clsQCFinishingColors>();
+            objResp = _MOBDALFinishingQC.Fn_Get_QC_FinishingOrderColor(objReq);
+            return objResp;
+        }
+
+
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("api/MOBFinishingQC/Fn_Get_QC_FinishingOrderSize")]
+        public List<clsQCFinishingSize> Fn_Get_QC_FinishingOrderSize(clsQCFinishingSize objReq)
+        {
+            var objResp = new List<clsQCFinishingSize>();
+            objResp = _MOBDALFinishingQC.Fn_Get_QC_FinishingOrderSize(objReq);
+            return objResp;
+        }
+
+
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("api/MOBFinishingQC/Fn_Get_QC_FinishingOrderSubSection")]
+        public List<clsQCFinishingSubSection> Fn_Get_QC_FinishingOrderSubSection(clsQCFinishingSubSection objReq)
+        {
+            var objResp = new List<clsQCFinishingSubSection>();
+            objResp = _MOBDALFinishingQC.Fn_Get_QC_FinishingOrderSubSection(objReq);
+            return objResp;
+        }
+
+
 
 
     }
