@@ -300,6 +300,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Image\FinishQCDefectImage\" />
     <Folder Include="Image\QADefectImage\" />
     <Folder Include="Views\Compile\" />
     <Folder Include="Views\Efficiency\" />
