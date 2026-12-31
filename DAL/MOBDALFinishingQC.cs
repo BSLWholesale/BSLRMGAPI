@@ -747,5 +747,168 @@ namespace BSLDaman.DAL
 
 
 
+        public List<clsQCFinishingOrderDefectList> Fn_Get_QC_FinishingOrder_DefectList(clsQCFinishingOrderDefectList objReq)
+        {
+            var objResp = new List<clsQCFinishingOrderDefectList>();
+            var obj = new clsQCFinishingOrderDefectList();
+            Logger.ErrorLog(JsonConvert.SerializeObject(objReq), "Request", "Fn_Get_QC_FinishingOrder_DefectList");
+            try
+            {
+                if (Con.State == ConnectionState.Broken)
+                { Con.Close(); }
+                if (Con.State == ConnectionState.Closed)
+                { Con.Open(); }
+
+                string strSql = "SELECT DL.QCDetailID, DL.QCID, DL.DefectID, CM.Defects, DL.ImageName,";
+                strSql = strSql + " DL.CreatedBy, FORMAT(DL.CreatedOn, 'dd-MMM-yyyy') AS CreatedOn";
+                strSql = strSql + " FROM QC_FinishingOrder_DefectList AS DL";
+                strSql = strSql + " INNER JOIN QCFinishingCheckMaster AS CM";
+                strSql = strSql + " ON DL.DefectID = CM.DefectsID WHERE 1=1";
+
+                if (objReq.QCID != 0)
+                {
+                    strSql = strSql + " AND DL.QCID = @QCID";
+                }
+
+                strSql = strSql + " ORDER BY DL.QCID, CreatedOn ";
+
+                SqlCommand cmd = new SqlCommand(strSql, Con);
+                cmd.CommandType = CommandType.Text;
+
+                if (objReq.QCID != 0)
+                {
+                    cmd.Parameters.AddWithValue("@QCID", objReq.QCID);
+                }
+
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataSet ds = new DataSet();
+                da.Fill(ds);
+                int i = 0;
+
+                string strImgPath = ConfigurationManager.AppSettings["UploadQCFinishDefectImgPath"];
+                
+                if (ds.Tables[0].Rows.Count > 0)
+                {
+                    while (ds.Tables[0].Rows.Count > i)
+                    {
+                        obj = new clsQCFinishingOrderDefectList();
+                        obj.QCDetailID = Convert.ToInt64(ds.Tables[0].Rows[i]["QCDetailID"]);
+                        obj.QCID = Convert.ToInt64(ds.Tables[0].Rows[i]["QCID"]);
+                        obj.DefectID = Convert.ToInt64(ds.Tables[0].Rows[i]["DefectID"]);
+                        obj.Defect = Convert.ToString(ds.Tables[0].Rows[i]["Defects"]);
+                        string strImageName = Convert.ToString(ds.Tables[0].Rows[i]["ImageName"]);
+                        if (strImageName != "")
+                        {
+                            obj.ImageName = strImgPath + Convert.ToString(ds.Tables[0].Rows[i]["ImageName"]);
+                        }
+                        obj.CreatedBy = Convert.ToInt32(ds.Tables[0].Rows[i]["CreatedBy"]);
+                        obj.CreatedOn = Convert.ToString(ds.Tables[0].Rows[i]["CreatedOn"]);
+                        obj.vErrorCode = 200;
+                        obj.vErrorMsg = "Success";
+                        objResp.Add(obj);
+                        i++;
+                    }
+                }
+                else
+                {
+                    obj.vErrorCode = 400;
+                    obj.vErrorMsg = "No Record found.";
+                    objResp.Add(obj);
+                }
+            }
+            catch (Exception exp)
+            {
+                obj.vErrorCode = 500;
+                Logger.WriteLog("Function Name : Fn_Get_QC_FinishingOrder_DefectList", " " + "Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
+                obj.vErrorMsg = exp.Message.ToString();
+                objResp.Add(obj);
+            }
+            finally
+            {
+                Con.Close();
+            }
+            Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Get_QC_FinishingOrder_DefectList");
+            return objResp;
+        }
+
+
+        public clsQCFinishingOrder Fn_Update_QC_FinishingOrder_Defect(clsQCFinishingOrder objReq)
+        {
+            var objResp = new clsQCFinishingOrder();
+            var obj = new clsQCFinishingOrderDefectList();
+            var objList = new List<clsQCFinishingOrderDefectList>();
+            Logger.ErrorLog(JsonConvert.SerializeObject(objReq), "Request", "Fn_Update_QC_FinishingOrder_Defect");
+            try
+            {
+                if (Con.State == ConnectionState.Broken)
+                { Con.Close(); }
+                if (Con.State == ConnectionState.Closed)
+                { Con.Open(); }
+
+                if (objReq.QCID == 0 || objReq.QCID == null)
+                {
+                    objResp.vErrorCode = 400;
+                    objResp.vErrorMsg = "QC ID is Empty";
+                }
+
+                if (String.IsNullOrWhiteSpace(objReq.OrderNo))
+                {
+                    objResp.vErrorCode = 400;
+                    objResp.vErrorMsg = "Order No is Empty";
+                }
+                if (String.IsNullOrWhiteSpace(objReq.QCStatus))
+                {
+                    objResp.vErrorCode = 400;
+                    objResp.vErrorMsg = "QC Status is Empty";
+                }
+
+                if (objReq.ModifiedBy == 0)
+                {
+                    objResp.vErrorCode = 400;
+                    objResp.vErrorMsg = "Modified By is Empty";
+                }
+                else
+                {
+                    SqlCommand cmd = new SqlCommand("USP_MobileFinishingQC", Con);
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@QCID", objReq.QCID);
+                    cmd.Parameters.AddWithValue("@OrderNo", objReq.OrderNo);
+                    cmd.Parameters.AddWithValue("@QCStatus", objReq.QCStatus);
+                    cmd.Parameters.AddWithValue("@ModifiedBy", objReq.ModifiedBy);
+                    cmd.Parameters.AddWithValue("@QueryType", "UpdateQCFinishingOrder");
+
+                    int i = 0;
+                    i = cmd.ExecuteNonQuery();
+                    if (i > 0)
+                    {
+                        objResp.QCID = objReq.QCID;
+                        objResp.OrderNo = objReq.OrderNo;
+                        objResp.QCStatus = objReq.QCStatus;
+                        objResp.vErrorCode = 200;
+                        objResp.vErrorMsg = "Success";
+                    }
+                    else
+                    {
+                        objResp.vErrorCode = 400;
+                        objResp.vErrorMsg = "QC Updating failed.";
+                    }
+                }
+            }
+            catch (Exception exp)
+            {
+                objResp.vErrorCode = 500;
+                Logger.WriteLog("Function Name : Fn_Update_QC_FinishingOrder_Defect", " " + "Error Msg : " + exp.Message.ToString(), new StackTrace(exp, true));
+                objResp.vErrorMsg = exp.Message.ToString();
+            }
+            finally
+            {
+                Con.Close();
+            }
+            Logger.ErrorLog(JsonConvert.SerializeObject(objResp), "Response", "Fn_Update_QC_FinishingOrder_Defect");
+            return objResp;
+        }
+
+
+
     }
 }
