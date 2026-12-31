@@ -99,5 +99,26 @@ namespace BSLDaman.Controllers
         }
 
 
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("api/MOBFinishingQC/Fn_Get_QC_FinishingOrder_DefectList")]
+        public List<clsQCFinishingOrderDefectList> Fn_Get_QC_FinishingOrder_DefectList(clsQCFinishingOrderDefectList objReq)
+        {
+            var objResp = new List<clsQCFinishingOrderDefectList>();
+            objResp = _MOBDALFinishingQC.Fn_Get_QC_FinishingOrder_DefectList(objReq);
+            return objResp;
+        }
+
+
+        [System.Web.Http.HttpPut]
+        [System.Web.Http.Route("api/MOBFinishingQC/Fn_Update_QC_FinishingOrder_Defect")]
+        public clsQCFinishingOrder Fn_Update_QC_FinishingOrder_Defect(clsQCFinishingOrder objReq)
+        {
+            var objResp = new clsQCFinishingOrder();
+            objResp = _MOBDALFinishingQC.Fn_Update_QC_FinishingOrder_Defect(objReq);
+            return objResp;
+        }
+
+
+
     }
 }
